@@ -11,7 +11,7 @@ namespace ECommerce.Api.Controllers
     public class ProductsController(IProductService service) : ApiBaseController
     {
         [HttpGet]
-        public async Task<ActionResult<IReadOnlyList<ProductDto>>> GetAllProducts([FromQuery]ProductQueryParams queryParams, CancellationToken ct)
+        public async Task<ActionResult<PaginatedResult<ProductDto>>> GetAllProducts([FromQuery]ProductQueryParams queryParams, CancellationToken ct)
         {
             var result = await service.GetAllProductsAsync(queryParams, ct);
             return ToActionResult(result);

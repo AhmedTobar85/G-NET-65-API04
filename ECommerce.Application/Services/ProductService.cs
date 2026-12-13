@@ -17,12 +17,15 @@ namespace ECommerce.Application.Services
     internal class ProductService(IUnitOfWork unitOfWork,IOptions<UrlSettings> ulrOptions) : IProductService
     {
         private readonly string _baseUrl = ulrOptions.Value.BaseUrl;
-        public async Task<Result<IReadOnlyList<ProductDto>>> GetAllProductsAsync(ProductQueryParams queryParams , CancellationToken ct = default)
+        public async Task<Result<PaginatedResult<ProductDto>>> GetAllProductsAsync(ProductQueryParams queryParams , CancellationToken ct = default)
         {
             var spec = new ProductWithTypeAndBrandSpec(queryParams);
             var products = await unitOfWork.Products.GetAllAsync(spec, ct);
-          
-            return Result<IReadOnlyList<ProductDto>>.Ok(products.ToProductDto(_baseUrl));
+            var data = products.ToProductDto(_baseUrl);
+            var countSpec = new ProductCountSpecifications(queryParams);
+            var countOfAllProducts = await unitOfWork.Products.CountAsync(countSpec);
+            var result = new PaginatedResult<ProductDto>(queryParams.PageIndex, queryParams.PageSize, countOfAllProducts, data);
+            return Result<PaginatedResult<ProductDto>>.Ok(result);
 
         }
         public async Task<Result<ProductDto>> GetProductByIdAsync(int id, CancellationToken ct = default)

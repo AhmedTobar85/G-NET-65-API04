@@ -12,12 +12,18 @@ namespace ECommerce.Application.Common
        public ProductSortingOptions Sort { get; set; }
         private const int DefaultPageSize = 5;
         private const int MaxPageSize = 10;
-        private int pageSize = DefaultPageSize;
+        private int _pageIndex = 1;
+        public int PageIndex
+        {
+            get => _pageIndex;
+            set => _pageIndex = value <= 0 ? 1 : value;
+        }
+        private int _pageSize = DefaultPageSize;
 
         public int PageSize
         {
-            get => pageSize;
-            set => pageSize = value > MaxPageSize ? MaxPageSize : (value < 1 ? DefaultPageSize : value);
+            get => _pageSize;
+            set => _pageSize = value > MaxPageSize ? MaxPageSize : (value < 1 ? DefaultPageSize : value);
 
         }
 
